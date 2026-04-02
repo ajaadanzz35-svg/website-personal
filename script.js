@@ -1,69 +1,92 @@
-let coin = localStorage.getItem("coin") || 0;
-let level = localStorage.getItem("level") || 1;
+// config firebase (ISI PUNYA LO)
+const firebaseConfig = {
+  apiKey: "ISI",
+  authDomain: "ISI",
+  databaseURL: "ISI",
+  projectId: "ISI",
+};
 
-updateUI();
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let count = 0;
+let level = 1;
+let exp = 0;
+let username = localStorage.getItem("username") || "Guest";
+let scores = JSON.parse(localStorage.getItem("scores")) || [];
+
+document.getElementById("username").value = username;
+
+function saveUser() {
+  username = document.getElementById("username").value || "Guest";
+  localStorage.setItem("username", username);
+  alert("Login sebagai " + username);
+}
 
 function klik() {
-  let sound = document.getElementById("clickSound");
+  count++;
+  exp += 10;
+
+  // naik level
+  if (exp >= 100) {
+    level++;
+    exp = 0;
+  }
+
+  document.getElementById("counter").innerText = count;
+  document.getElementById("level").innerText = level;
+  document.getElementById("exp").style.width = exp + "%";
+
+  saveScore();
+
+  // efek suara beda
+  let sound = document.getElementById("sound");
+  sound.playbackRate = 1 + (level * 0.1);
+  sound.currentTime = 0;
   sound.play();
 
-  let gain = 10 * level;
-  coin = parseInt(coin) + gain;
-
-  createEffect("+ " + gain);
-
-  if (coin > level * 500) {
-    level++;
-  }
-
-  save();
-  updateUI();
+  // efek tombol brutal
+  document.body.style.animation = "shake 0.2s";
+  setTimeout(() => document.body.style.animation = "", 200);
 }
 
-function updateUI() {
-  document.getElementById("coin").innerText = coin;
-  document.getElementById("level").innerText = level;
+function saveScore() {
+  if (!username) return;
+  db.ref("score/" + username).set({
+    name: username,
+    score:cout
+  })
 }
 
-function save() {
-  localStorage.setItem("coin", coin);
-  localStorage.setItem("level", level);
+function updateLeaderboard() {
+  let list = document.getElementById("leaderboard");
+  list.innerHTML = "";
+
+  scores.forEach(s => {
+    let li = document.createElement("li");
+    li.innerText = s.name + " - " + s.score;
+    list.appendChild(li);
+  });
 }
 
-function tukar() {
-  if (coin >= 1000) {
-    alert("💸 Withdraw sukses (simulasi)");
-    coin = 0;
-    save();
-    updateUI();
-  } else {
-    alert("❌ Minimal 1000 koin!");
-  }
+updateLeaderboard();
+
+function loadLeaderboard() {
+  db.ref("scores").on("value", snapshot => {
+    let data = snapshot.val();
+    let list = document.getElementById("leaderboard");
+
+    list.innerHTML = "";
+
+    let arr = Object.values(data || {});
+    arr.sort((a, b) => b.score - a.score);
+
+    arr.slice(0, 5).forEach(s => {
+      let li = document.createElement("li");
+      li.innerText = s.name + " - " + s.score;
+      list.appendChild(li);
+    });
+  });
 }
 
-function dailyReward() {
-  let last = localStorage.getItem("daily");
-
-  if (!last || Date.now() - last > 86400000) {
-    coin = parseInt(coin) + 200;
-    localStorage.setItem("daily", Date.now());
-    alert("🎁 Dapat 200 koin!");
-    save();
-    updateUI();
-  } else {
-    alert("⏳ Sudah klaim hari ini!");
-  }
-}
-
-function createEffect(text) {
-  let el = document.createElement("div");
-  el.className = "coin-effect";
-  el.innerText = text;
-
-  el.style.left = Math.random() * window.innerWidth + "px";
-  el.style.top = "50%";
-
-  document.body.appendChild(el);
-
-  setTimeout(() => el.remove(), 1000);
-}
+loadLeaderboard();

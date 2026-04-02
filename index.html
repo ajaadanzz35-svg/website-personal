@@ -2,49 +2,44 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Money Clicker PRO MAX</title>
+  <title>Website Klik Pro Max</title>
   <link rel="stylesheet" href="style.css">
-
-  <!-- Sound -->
-  <audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
-
-  <!-- AdSense -->
-  <script async 
-  src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js">
-  </script>
 </head>
-
 <body>
 
-  <h1>💰 Money Clicker</h1>
+  <div class="container">
+    <h1>🔥 Klik Pro Max 🔥</h1>
+    
+    <p id="counter">0</p>
 
-  <div class="card">
-    <p>Koin: <span id="coin">0</span></p>
-    <p>Level: <span id="level">1</span></p>
+    <button onclick="klik()">KLIK AKU!</button>
+
+    <button onclick="reset()">RESET</button>
   </div>
 
-  <button class="click-btn" onclick="klik()">🔥 TAP!</button>
-
-  <div class="menu">
-    <button onclick="dailyReward()">🎁 Daily Reward</button>
-    <button onclick="tukar()">💸 Withdraw</button>
-  </div>
-
-  <!-- IKLAN -->
-  <div class="ads">
-    <ins class="adsbygoogle"
-      style="display:block"
-      data-ad-client="ca-pub-XXXX"
-      data-ad-slot="123456"
-      data-ad-format="auto">
-    </ins>
-  </div>
+  <audio id="sound" src="click.mp3"></audio>
 
   <script src="script.js"></script>
 
-  <script>
-    (adsbygoogle = window.adsbygoogle || []).push({});
-  </script>
+  <h2>🏆 High Score: <span id="highScore">0</span></h2>
+
+<button onclick="toggleMode()">🌙 / ☀️ Mode</button>
+
+<div id="particles"></div>
+
+<input type="text" id="username" placeholder="Masukin nama lo...">
+<button onclick="saveUser()">LOGIN</button>
+
+<h3>Level: <span id="level">1</span></h3>
+<div class="exp-bar">
+  <div id="exp"></div>
+</div>
+
+<h3>🏆 Leaderboard</h3>
+<ul id="leaderboard"></ul>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
 </body>
 </html>
